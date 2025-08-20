@@ -1,51 +1,44 @@
 <script setup lang="ts">
-import { ref, defineExpose } from 'vue';
-import { SpeechToTextComponent as EjsSpeechtotext } from '@syncfusion/ej2-vue-inputs';
-import {useSpeechToTextStore} from "@/stores/useSpeechToText.ts";
+import { ref, defineExpose } from 'vue'
+import { SpeechToTextComponent as EjsSpeechtotext } from '@syncfusion/ej2-vue-inputs'
+import { useSpeechToTextStore } from '@/stores/useSpeechToText.ts'
 
-const store = useSpeechToTextStore();
+const store = useSpeechToTextStore()
 
-const sttRef = ref<any>(null);
-const transcript = ref('');
-
+const sttRef = ref<any>(null)
 
 // expose programmatic controls to parent
 function start() {
-  console.log("start listening text to speech");
-  sttRef.value?.startListening?.();
+  sttRef.value?.startListening?.()
 }
-function stop()  {
-  console.log("stop listening text to speech");
-  sttRef.value?.stopListening?.();
+function stop() {
+  sttRef.value?.stopListening?.()
 }
-defineExpose({ start, stop });
+defineExpose({ start, stop })
 
 const onTranscriptChanged = (args: { transcript: string }) => {
-  console.log("onTranscriptChanged", args);
-  transcript.value = args.transcript;
-  store.setInterim(args.transcript);
-};
+  store.setrecognizedText(args.transcript)
+}
 
-const onStart = () => store.setListening(true);
+const onStart = () => store.setListening(true)
 const onStop = () => {
-  if (!store.cancelNextStop && store.interim.trim()) {
-    store.pushFinal(store.interim);
+  if (!store.cancelNextStop && store.recognizedText.trim()) {
+    store.pushFinal(store.recognizedText)
   }
-  store.setListening(false);
-  store.setInterim('');
-  store.setCancelNextStop(false); // reset
-};
+  store.setListening(false)
+  store.setrecognizedText('')
+  store.setCancelNextStop(false)
+}
 const onError = (e: unknown) => {
-  console.error('SpeechToText error:', e);
-};
+  console.error('SpeechToText error:', e)
+}
 </script>
-
 
 <template>
   <ejs-speechtotext
     id="speechtotext"
     ref="sttRef"
-    style="display:none"
+    style="display: none"
     :lang="store.lang"
     :allow-interim-results="true"
     :continuous="true"
@@ -55,10 +48,4 @@ const onError = (e: unknown) => {
     @start="onStart"
     @stop="onStop"
   />
-
-  <!--:button-settings="{ content: 'Start', stopContent: 'Stop' }"-->
-
-  <!--<label>Transcript</label>
-  <textarea :value="transcript" rows="5" style="width:100%" readonly />-->
 </template>
-
